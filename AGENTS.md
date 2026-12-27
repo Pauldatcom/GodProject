@@ -33,12 +33,24 @@ Sessions start at this workspace root. Work only inside the project the current 
 
 Python with uv, ruff, pyright, pytest. Always run tools through `uv run`. New project: start from `uv init` and this default stack.
 
+## Ways of working (GitHub lifecycle)
+
+Delivery runs on **GitHub Issues + Projects**, not an external tracker — the full scheme (PRD template, status field, labels, review routines) lives in `.opencode/skills/epic-lifecycle/references/lifecycle-scheme.md`:
+
+- **Epic > Story > PR.** Epics and stories are issues (labels `epic` / `story`, component label `comp:<name>` mandatory); stories are sub-issues of their epic; the board is the Project « GodProject » with the native `Status` field (Todo / In Progress / Done; a dropped subject is closed with an Act comment).
+- **One story in flight at a time** — never a batch; each next story derives from the epic Trajectory. Build and chain epics through the `epic-lifecycle` skill.
+- **Development goes through the `feature-worktree` skill**: dedicated worktree, branch `<n>-<slug>`, gates, **draft PR by default**.
+- **Conventional commits** — commit titles and PR titles `type(scope): subject`; PR titles carry the issue ref `(#n)` and are **validated by CI** (`pr-title` workflow).
+- **`main` is protected** (ruleset `protect-main`): PR-only merges, no direct push, no force-push, no deletion — for everyone including the owner.
+- Merges and status transitions wait for **explicit approval** — never auto-merge, never auto-transition.
+
 ## Skills
 
 - Skills live flat in `.opencode/skills/<name>/SKILL.md` and are tracked here. Sessions started anywhere under this workspace load them automatically (OpenCode discovers ancestor skill folders).
 - External skills are vendored: copied verbatim into `.opencode/skills/<name>/` with an `UPSTREAM.md` recording the source repo, commit, license and update path. Keep the selection small: every skill description is injected into every session, so a bloated list dilutes discovery and costs context.
 - Heavy tool-skills whose runtime is a bundled app (e.g. archify) are not vendored; install them locally instead (see README.md).
 - `CLAUDE.md` is a symlink to this file, so Claude Code sessions read the same rules.
+- Lifecycle skills: `epic-lifecycle` (build and chain epics on GitHub Issues + Projects) and `feature-worktree` (develop one story end-to-end: worktree → gates → draft PR → merge).
 
 ## How to code
 
