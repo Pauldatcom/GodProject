@@ -1,0 +1,28 @@
+# Secrets / environment files — never commit
+.env
+.env.*
+!.env.example
+!.env.sample.yml
+
+# Local notes and scratch
+CLAUDE.local.md
+*.local.md
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Logs
+log/
+*.log
+
+# Temp
+.cache/
+tmp/
+
+# Target and skill-pack clones: always ignored
+repos/
+
+# OpenCode local installs
+.opencode/node_modules/

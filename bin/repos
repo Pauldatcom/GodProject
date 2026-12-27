@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# List, clone or update every target repo under repos/.
+#
+# Usage:
+#   bin/repos status       # what is cloned, missing, ahead/behind, current branch
+#   bin/repos update      # git fetch + fast-forward every cloned repo; stops first if one has uncommitted changes
+#   bin/repos clone [REPO]# clone missing repos (direct with a name, interactive confirm per repo without)
+#
+# The repo list lives in this script: keep it in sync with README.md § Install.
+# This list is personal — fork this harness and replace it with yours.
+set -euo pipefail
+
+# "<group> <name> <git-url>" — group is the folder under repos/, name the clone dir.
+REPOS=(
+  "perso UnderTheHood git@github.com:Pauldatcom/UnderTheHood.git"
+  "perso iot_paul-louange git@github.com:Pauldatcom/iot_paul-louange.git"
+)
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+has_clone() { [ -d "$ROOT/repos/$1/$2/.git" ] || [ -f "$ROOT/repos/$1/$2/.git" ]; }
+
+list_missing() {
+  local r group name url
+  for r in "${REPOS[@]}"; do
+    read -r group name url <<<"$r"
+    has_clone "$group" "$name" || printf '%s/%s\n' "$group" "$name"
+  done
+}
+
+cmd_status() {
+  local r group name url dir ahead behind branch
+  for r in "${REPOS[@]}"; do
+    read -r group name url <<<"$r"
+    dir="$ROOT/repos/$group/$name"
+    if ! has_clone "$group" "$name"; then
+      printf '%-8s %-22s MISSING (clone: bin/repos clone %s)\n' "$group" "$name" "$name"
+      continue
+    fi
+    branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "?")
+    ahead=$(git -C "$dir" rev-list --count @{upstream}..HEAD 2>/dev/null || echo "-")
+    behind=$(git -C "$dir" rev-list --count HEAD..@{upstream} 2>/dev/null || echo "-")
+    dirty=""
+    [ -n "$(git -C "$dir" status --porcelain --untracked-files=no 2>/dev/null)" ] && dirty=" DIRTY"
+    printf '%-8s %-22s branch=%s ahead=%s behind=%s%s\n' \
+      "$group" "$name" "$branch" "$ahead" "$behind" "$dirty"
+  done
+}
+
+cmd_update() {
+  local r group name url dir dirty=0 updated=0 skipped=0
+  for r in "${REPOS[@]}"; do
+    read -r group name url <<<"$r"
+    dir="$ROOT/repos/$group/$name"
+    if ! has_clone "$group" "$name"; then
+      echo "SKIP missing: $group/$name  (bin/repos clone $name)"
+      skipped=$((skipped + 1))
+      continue
+    fi
+    if [ -n "$(git -C "$dir" status --porcelain --untracked-files=no)" ]; then
+      echo "STOP $group/$name has uncommitted changes (commit or stash first):"
+      git -C "$dir" status --porcelain --untracked-files=no | sed 's/^/     /'
+      dirty=1
+    fi
+  done
+  if [ "$dirty" = 1 ]; then
+    echo "nothing updated"
+    exit 1
+  fi
+  for r in "${REPOS[@]}"; do
+    read -r group name url <<<"$r"
+    dir="$ROOT/repos/$group/$name"
+    has_clone "$group" "$name" || continue
+    echo "== $group/$name"
+    if git -C "$dir" fetch --prune --quiet &&
+       git -C "$dir" merge --ff-only --quiet 2>/dev/null; then
+      echo "   updated (ff)"
+      updated=$((updated + 1))
+    else
+      echo "   not fast-forwarded (fetch failed, detached or diverged)"
+    fi
+  done
+  echo "done: $updated updated, $skipped missing skipped"
+}
+
+cmd_clone() {
+  local want="${1:-}" group name url r dir reply
+  for r in "${REPOS[@]}"; do
+    read -r group name url <<<"$r"
+    [ -n "$want" ] && [ "$want" != "$name" ] && continue
+    if has_clone "$group" "$name"; then
+      echo "already cloned: $group/$name"
+      continue
+    fi
+    dir="$ROOT/repos/$group/$name"
+    if [ -n "$want" ]; then
+      git clone "$url" "$dir"
+    else
+      printf 'clone %s -> %s? [y/N] ' "$url" "repos/$group/$name"
+      read -r reply </dev/tty || reply=n
+      case "$reply" in y|Y|o|O) git clone "$url" "$dir" ;; *) echo "   skipped" ;; esac
+    fi
+  done
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+  status) cmd_status ;;
+  update) cmd_update ;;
+  clone) shift; cmd_clone "$@" ;;
+  *) sed -n '3,9p' "$0"; exit 2 ;;
+esac
