@@ -18,6 +18,8 @@ MIN_HITS=3
 status=0
 
 while IFS= read -r file; do
+	# School course sheets copied verbatim from French source material — never translated
+	case "$file" in projects/ecole/cours/*) continue ;; esac
 	[ "$file" = "bin/check-english" ] && continue # this file holds the word list
 	hits=$( (git grep -I -w -o -h -E "$WORDS" -- "$file" || true) | sort -u | wc -l | tr -d ' ')
 	if [ "$hits" -ge "$MIN_HITS" ]; then
