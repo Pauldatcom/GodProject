@@ -1,7 +1,9 @@
 # animate — vendored from emilkowalski/skills
 
-**Upstream**: https://github.com/emilkowalski/skills
+**Origin**: emilkowalski/skills — no refreshable git upstream (see note)
 **Vendored at**: 2026-12-23, commit `82d613b` (license: MIT)
-**Source path**: `skills/animate`
+**Source path**: `skills/animate` (upstream folder since deleted)
 
-Files copied verbatim (tool sidecars such as `openai.yaml` excluded). To update: clone or fetch upstream, record the new commit above, re-copy the folder, and commit as `chore: refresh animate from emilkowalski/skills @ <short-sha>`.
+Note: upstream merged its animation skills into `emil-design-eng` (folders deleted at commit `4d18fa4`). This copy stays vendored as-is and is intentionally not refreshed against the upstream repo.
+
+Files copied verbatim (tool sidecars such as `openai.yaml` excluded).
