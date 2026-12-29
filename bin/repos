@@ -14,6 +14,7 @@ set -euo pipefail
 REPOS=(
   "perso UnderTheHood git@github.com:Pauldatcom/UnderTheHood.git"
   "perso iot_paul-louange git@github.com:Pauldatcom/iot_paul-louange.git"
+  "perso rss-stack git@github.com:Pauldatcom/rss-stack.git"
 )
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
