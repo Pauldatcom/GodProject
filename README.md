@@ -42,6 +42,7 @@ Then clone your targets:
 bin/repos status        # what is cloned, missing, ahead/behind
 bin/repos clone         # interactive, one confirm per repo
 bin/repos update        # fetch + fast-forward (stops if a clone is dirty)
+bin/epic-export <epic>   # export an epic's full context to projects/exports/epic-<n>.md
 ```
 
 Make the list yours: edit `REPOS` in `bin/repos` (`"<group> <name> <git-url>"`, group = folder under `repos/`). Start an OpenCode session anywhere inside the repo — rules and skills load automatically.
