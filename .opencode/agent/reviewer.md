@@ -1,5 +1,5 @@
 ---
-description: Design reviewer for the feature-worktree review loop. Read-only: reviews a frozen checkout of the whole branch, never writes code.
+description: "Design reviewer for the feature-worktree review loop. Read-only: reviews a frozen checkout of the whole branch, never writes code."
 mode: subagent
 ---
 
