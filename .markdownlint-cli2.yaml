@@ -1,0 +1,22 @@
+config:
+  MD007: false # list indent — prose nests as it nests
+  MD013: false # line length — prose wraps where it reads well
+  MD029: false # ordered prefix — numbered sections each carry tight bullets
+  MD032: false # blanks around lists — the house style keeps sections tight
+  MD060: false # table column style — pipes stay compact
+  MD041: true # first line is a top-level heading
+globs:
+  - "**/*.md"
+ignores:
+  - node_modules/
+  - repos/
+  - .opencode/node_modules/
+
+  # Vendored skill packs: upstream content copied verbatim — never linted
+  - .opencode/skills/
+
+  # Agent definitions: frontmatter + system prompt, no H1 by design
+  - .opencode/agent/
+
+  # Symlink of AGENTS.md for Claude Code — lint the real file only
+  - CLAUDE.md

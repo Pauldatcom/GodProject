@@ -6,7 +6,7 @@ Public template: the target list in `bin/repos` and the skill selection in `.ope
 
 ## How it works
 
-```
+```text
 GodProject/                        ← sessions start here (or in any target below)
 ├── AGENTS.md                      ← the umbrella rules (orchestration, lifecycle, how-to-code, guardrails)
 ├── CLAUDE.md → AGENTS.md          ← same rules, readable by Claude Code

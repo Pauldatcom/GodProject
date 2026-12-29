@@ -26,3 +26,6 @@ repos/
 
 # OpenCode local installs
 .opencode/node_modules/
+
+# CI/dev tooling installs
+node_modules/

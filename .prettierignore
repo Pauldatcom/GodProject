@@ -1,0 +1,11 @@
+node_modules/
+repos/
+.opencode/node_modules/
+
+# Vendored skill packs: upstream content copied verbatim — never reformatted
+.opencode/skills/
+
+# Markdown stays hand-formatted (.editorconfig: prose keeps its trailing whitespace)
+**/*.md
+
+pnpm-lock.yaml

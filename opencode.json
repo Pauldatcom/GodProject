@@ -1,16 +1,16 @@
 {
-    "$schema": "https://opencode.ai/config.json",
-    "permission": {
-        "read": {
-            "*": "allow",
-            "**/.env": "ask",
-            "**/.env.*": "ask",
-            "**/.env.example": "allow",
-            "**/.env.sample.yml": "allow"
-        },
-        "edit": "allow",
-        "skill": "allow",
-        "external_directory": "ask",
-        "bash": {}
-    }
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "*": "allow",
+      "**/.env": "ask",
+      "**/.env.*": "ask",
+      "**/.env.example": "allow",
+      "**/.env.sample.yml": "allow"
+    },
+    "edit": "allow",
+    "skill": "allow",
+    "external_directory": "ask",
+    "bash": {}
+  }
 }

@@ -1,0 +1,49 @@
+name: skills-updates
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256-safe clone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then ref="${GITHUB_HEAD_REF}"; fi
+          git clone --depth 1 --branch "$ref" "https://x-access:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+      - uses: astral-sh/setup-uv@v5
+      - name: Check upstream drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run .github/scripts/check_upstreams.py > upstream-report.md
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="skills: vendored packs behind upstream"
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --label skills-freshness --state open --json number --jq '.[0].number // empty')
+          if grep -q '^|' upstream-report.md; then
+            {
+              echo "Weekly upstream check — refresh needed:"
+              echo
+              cat upstream-report.md
+              echo
+              echo "Refresh = re-vendor per the UPSTREAM.md procedure (record the new commit), via PR."
+            } > issue-body.md
+            if [ -n "$num" ]; then
+              gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body-file issue-body.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label skills-freshness --body-file issue-body.md
+            fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --repo "$GITHUB_REPOSITORY" --comment "All vendored skills are current again."
+          fi
