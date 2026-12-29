@@ -65,7 +65,9 @@ native fields (status, assignee, labels).
 - **Structure: Epic > Story > PR. One story in flight at a time** — scope, build,
   ship and verify one story before creating the next. Never prepare a batch upfront.
 - **Branches**: `<n>-<slug>` from the story issue number (e.g. `12-skill-archify`),
-  inside a dedicated worktree (feature-worktree skill).
+  inside a dedicated worktree (feature-worktree skill). A merged branch is never
+  left open — remote auto-deleted on merge via `delete_branch_on_merge`, local
+  force-deleted after the squash merge; restored only on need.
 - **Commits**: conventional commits. **PR titles**: `type(scope)?: subject (#n)` —
   validated by CI (`pr-title` workflow), squash merge lands the title on main.
 - **PRs open as draft by default**; mark ready for review only on explicit approval.
