@@ -39,9 +39,15 @@ One story, one worktree, one PR. The dev flow of the lifecycle:
    the user asks for the commit structure to be preserved. `main` is protected —
    merging happens through the PR, never a direct push.
 8. **Cleanup**: `Closes #n` closes the story; remove the worktree
-   (`git worktree remove`), delete the branch (auto-deleted on merge), update the
-   board (`gh project item-edit … --field Status --value Done` only through the
-   closure gate), and hand back to `epic-lifecycle` for the next chained story.
+   (`git worktree remove`), then delete the local branch with
+   `git branch -D <branch>` — a squash merge rewrites the commits, so git sees
+   the branch as unmerged. The remote branch is auto-deleted on merge by the
+   repo setting `delete_branch_on_merge` (no manual step). A deleted branch is
+   restorable if ever needed: GitHub "Restore branch" on the merged PR for the
+   remote, `git reflog` for the local commit. Rule: a merged branch is never
+   left open. Update the board (`gh project item-edit … --field Status --value
+   Done` only through the closure gate), and hand back to `epic-lifecycle` for
+   the next chained story.
 
 ## Hard rules
 
