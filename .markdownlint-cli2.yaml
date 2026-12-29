@@ -23,3 +23,6 @@ ignores:
 
   # Generated epic exports (bin/epic-export): assembled verbatim, regenerated on demand
   - projects/exports/
+
+  # School course sheets (projects/ecole/cours): French source material copied verbatim — never reformatted
+  - projects/ecole/cours/
