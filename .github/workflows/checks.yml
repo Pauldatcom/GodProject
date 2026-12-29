@@ -12,13 +12,25 @@ jobs:
   check-english:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout (sha256-safe clone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then ref="${GITHUB_HEAD_REF}"; fi
+          git clone --depth 1 --branch "$ref" "https://x-access:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
       - run: bash bin/check-english
 
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout (sha256-safe clone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then ref="${GITHUB_HEAD_REF}"; fi
+          git clone --depth 1 --branch "$ref" "https://x-access:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,7 +41,13 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout (sha256-safe clone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then ref="${GITHUB_HEAD_REF}"; fi
+          git clone --depth 1 --branch "$ref" "https://x-access:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
       - uses: actions/setup-node@v4
         with:
           node-version: 22
