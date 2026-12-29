@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Fail when a tracked text file is written in French: every file in this repo is
+# written in English (AGENTS.md, Conventions).
+#
+# A tripwire, not a language detector: a file is flagged when it holds at least
+# MIN_HITS distinct French words, lowercase, as whole words. One or two words are
+# tolerated on purpose — a skill description quotes the French phrases the owner
+# says to it. Needs git only.
+#
+# Usage: bin/check-english
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+# French words that are not English words; uppercase stays out so acronyms match nothing.
+WORDS='les|des|une|pour|dans|avec|sont|cette|ces|aux|qui|que|nous|vous|votre|leur|leurs|mais|pas|très|aussi|quand|être|été|chez|notre|vont|elle|elles|ils'
+MIN_HITS=3
+status=0
+
+while IFS= read -r file; do
+	[ "$file" = "bin/check-english" ] && continue # this file holds the word list
+	hits=$( (git grep -I -w -o -h -E "$WORDS" -- "$file" || true) | sort -u | wc -l | tr -d ' ')
+	if [ "$hits" -ge "$MIN_HITS" ]; then
+		echo "French content: $file ($hits distinct French words)"
+		status=1
+	fi
+done < <(git ls-files)
+
+if [ "$status" -ne 0 ]; then
+	echo "Every file must be written in English (see AGENTS.md)." >&2
+fi
+exit "$status"

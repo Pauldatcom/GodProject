@@ -37,8 +37,9 @@ cmd_status() {
       continue
     fi
     branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "?")
-    ahead=$(git -C "$dir" rev-list --count @{upstream}..HEAD 2>/dev/null || echo "-")
-    behind=$(git -C "$dir" rev-list --count HEAD..@{upstream} 2>/dev/null || echo "-")
+    # shellcheck disable=SC1083  # git ref syntax @{upstream}, not shell braces
+    ahead=$(git -C "$dir" rev-list --count "@{upstream}..HEAD" 2>/dev/null || echo "-")
+    behind=$(git -C "$dir" rev-list --count "HEAD..@{upstream}" 2>/dev/null || echo "-")
     dirty=""
     [ -n "$(git -C "$dir" status --porcelain --untracked-files=no 2>/dev/null)" ] && dirty=" DIRTY"
     printf '%-8s %-22s branch=%s ahead=%s behind=%s%s\n' \
