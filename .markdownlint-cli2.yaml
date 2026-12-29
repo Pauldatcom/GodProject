@@ -20,3 +20,6 @@ ignores:
 
   # Symlink of AGENTS.md for Claude Code — lint the real file only
   - CLAUDE.md
+
+  # Generated epic exports (bin/epic-export): assembled verbatim, regenerated on demand
+  - projects/exports/

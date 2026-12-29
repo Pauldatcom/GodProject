@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Export the full context of an epic issue into one self-contained markdown file
+# a fresh session can read as-is: epic body, its sub-issue stories, all comments
+# and the linked PRs.
+#
+# Usage:
+#   bin/epic-export <epic-number> [outfile]   # default outfile: projects/exports/epic-<n>.md
+#
+# Uses the gh CLI (assumed authenticated) against this repo. The output file is
+# created on demand and never committed.
+set -euo pipefail
+
+REPO="Pauldatcom/GodProject"
+
+usage() {
+  echo "usage: bin/epic-export <epic-number> [outfile]  (default outfile: projects/exports/epic-<n>.md)" >&2
+  exit 2
+}
+
+fail() {
+  echo "epic-export: $*" >&2
+  exit 1
+}
+
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  usage
+fi
+n="$1"
+case "$n" in
+  '' | *[!0-9]*) usage ;;
+esac
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+out="${2:-$ROOT/projects/exports/epic-$n.md}"
+
+# The epic fetch doubles as the existence check: a 404 gives an honest error.
+epic="$(gh api "repos/$REPO/issues/$n" 2>&1)" ||
+  fail "cannot fetch issue #$n from $REPO"
+
+header="$(printf '%s' "$epic" | jq -r '
+  "# Epic #\(.number) — \(.title)",
+  "",
+  "- state: \(.state)",
+  "- labels: \([.labels[].name] | if . == [] then "(none)" else join(", ") end)",
+  "",
+  (.body // "")
+')"
+
+stories="$(gh api "repos/$REPO/issues/$n/sub_issues?per_page=100" --jq '
+  map("### Story #\(.number) — \(.title)\n\n- state: \(.state)\n\n" + (.body // "") + "\n")
+  | join("\n")
+')"
+
+comments="$(gh api "repos/$REPO/issues/$n/comments?per_page=100" --jq '
+  map("### \(.user.login) — \(.created_at)\n\n" + .body + "\n")
+  | join("\n")
+')"
+
+prs="$(gh api "repos/$REPO/issues/$n/timeline?per_page=100" --jq '
+  [.[] | select(.event == "cross-referenced") | .source.issue | select(.pull_request != null)]
+  | map("- PR #\(.number) [\(.state)]: \(.title)")
+  | unique
+  | join("\n")
+')"
+
+mkdir -p "$(dirname "$out")"
+{
+  printf '%s\n\n' "$header"
+  if [ -n "$stories" ]; then
+    printf '## Stories\n\n%s\n\n' "$stories"
+  fi
+  if [ -n "$comments" ]; then
+    printf '## Comments\n\n%s\n\n' "$comments"
+  fi
+  if [ -n "$prs" ]; then
+    printf '## Linked PRs\n\n%s\n\n' "$prs"
+  fi
+} >"$out"
+echo "wrote $out"
