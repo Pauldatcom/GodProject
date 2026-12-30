@@ -5,7 +5,7 @@ Working knowledge of the target projects: context, decisions, retex — anything
 | Project | Path | Purpose |
 |---|---|---|
 | UnderTheHood | `repos/perso/UnderTheHood` | Systems engineering lab: computer architecture, C/C++, OS, memory, assembly, reverse engineering, cybersecurity |
-| iot_paul-louange | `repos/perso/iot_paul-louange` | Personal IoT project |
+| iot_paul-louange | `repos/perso/iot_paul-louange` | Personal IoT lab (TP01–TP02): Mosquitto MQTT broker, Python emitter, TypeScript console display, browser dashboard over WebSocket |
 | rss-stack | `repos/perso/rss-stack` | Personal reading pipeline: FreshRSS hub and newsletter-to-RSS |
 | IOT_Meteo | `repos/ecole/IOT_Meteo` | School IoT network weather hub; knowledge in `projects/ecole/2026-12-07_iot-reseau-meteo`, course sheets in `projects/ecole/cours` |
 
