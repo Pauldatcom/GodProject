@@ -35,15 +35,18 @@ gh project item-add 3 --owner Pauldatcom --url "<issue-url>"      # board the is
 gh project item-edit 3 --owner Pauldatcom --id <item-id> --field Status --value "In Progress"
 ```
 
-Sub-issue chaining (story → epic):
+Sub-issue chaining (story → epic) — `-F` (raw integer), `-f` fails with HTTP 422:
 
 ```bash
 id=$(gh api repos/Pauldatcom/GodProject/issues/<story> --jq .id)
-gh api -X POST repos/Pauldatcom/GodProject/issues/<epic>/sub_issues -f sub_issue_id="$id"
+gh api -X POST repos/Pauldatcom/GodProject/issues/<epic>/sub_issues -F sub_issue_id="$id"
 ```
 
 Status values are the native single-select: `Todo`, `In Progress`, `Done` (see the
 scheme for the dropped case). PR review state is carried by the linked PR, not Status.
+`item-edit` by name takes `--url <issue-url>` + `--field`/`--value`; `--field` is
+refused when addressing by `--id` (GraphQL `--field-id`/`--single-select-option-id`
+there instead).
 
 ## 1. Build an epic
 
