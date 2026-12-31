@@ -15,6 +15,7 @@ REPOS=(
   "perso UnderTheHood git@github.com:Pauldatcom/UnderTheHood.git"
   "perso iot_paul-louange git@github.com:Pauldatcom/iot_paul-louange.git"
   "perso rss-stack git@github.com:Pauldatcom/rss-stack.git"
+  "perso clipfarm git@github.com:Pauldatcom/clipfarm.git"
   "ecole IOT_Meteo https://github.com/2021413/IOT_Meteo.git"
 )
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
